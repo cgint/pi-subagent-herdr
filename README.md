@@ -197,13 +197,12 @@ directory is resolved with this precedence:
 3. **Bundled default** this installed package's `skills/subagent-herdr-supervision/scripts`.
 
 The Herdr worker runtime library is included in that directory; profile management
-is not. When system `pi-profile` is on PATH, workers invoke it with `minimal` by
-default; `PI_WORKER_PROFILE` selects another profile (including `default`). Without
-that command, workers launch Pi directly. An explicit named profile requires the
-system command and fails clearly if it is missing. No global utility is modified.
-Profiles/authentication and Herdr's reporter must still exist. Third-party Pi
-extensions loaded by the runtime remain external integrations; see
-[`docs/self_contained_runtime.md`](docs/self_contained_runtime.md).
+is not. Workers launch plain `pi` directly using the canonical `~/.pi/agent`
+directory (or `PI_CODING_AGENT_DIR` when explicitly set). Unset or `default`
+`PI_WORKER_PROFILE` is accepted; any other value fails with a migration error.
+Authentication and Herdr's reporter must exist under the active Pi agent
+directory. Third-party Pi extensions loaded by the runtime remain external
+integrations; see [`docs/self_contained_runtime.md`](docs/self_contained_runtime.md).
 Worker controllers load this same installed package's extension, not a GitHub cache.
 Remove obsolete runtime overrides before retiring old files; overrides still win.
 

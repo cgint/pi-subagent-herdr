@@ -7,7 +7,7 @@ description: "Operational supervision for bounded Herdr workers: launch, observe
 
 Use this skill when a bounded worker provides more value than its launch, inspection, and cleanup cost. The Firstmate retains strategy, user communication, integration, and acceptance; a worker owns only its assigned task.
 
-This is an operational skill. Use the native `subagent_*` tools as the normal control plane. The Herdr worker runtime is bundled beside this skill; no legacy supervisor skill installation is required. Profile management is external: use system `pi-profile` when available, otherwise launch Pi directly. Older shell orchestration helpers remain reference material, not the recommended control plane. With system `pi-profile`, profiles default to `minimal`; `PI_WORKER_PROFILE` is an explicit override.
+This is an operational skill. Use the native `subagent_*` tools as the normal control plane. The Herdr worker runtime is bundled beside this skill; no legacy supervisor skill installation is required. Workers launch plain `pi` directly against the canonical `~/.pi/agent` directory (or `PI_CODING_AGENT_DIR` when explicitly set). Older shell orchestration helpers remain reference material, not the recommended control plane.
 
 ## Before launch
 
