@@ -11,9 +11,17 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+// Mirror reloc_command.test.ts: tsc does not copy scripts/ into .test-build/,
+// so materialize scripts/pi-fork-launcher.sh before importing index.js.
+const compiledScriptsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "scripts");
+const realLauncher = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "scripts", "pi-fork-launcher.sh");
+mkdirSync(compiledScriptsDir, { recursive: true });
+copyFileSync(realLauncher, join(compiledScriptsDir, "pi-fork-launcher.sh"));
 
 import registerSubagentHerdr from "../index.js";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
