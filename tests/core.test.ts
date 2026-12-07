@@ -511,7 +511,7 @@ test("shellQuote: POSIX shell round-trip preserves the value", () => {
     '100% & "quoted" \\ back',
   ];
   for (const value of samples) {
-    const round = execFileSync("/bin/zsh", ["-c", `printf '%s' ${shellQuote(value)}`], { encoding: "utf8" });
+    const round = execFileSync("/bin/sh", ["-c", `printf '%s' ${shellQuote(value)}`], { encoding: "utf8" });
     assert.equal(round, value, `round-trip for ${JSON.stringify(value)}`);
   }
 });
