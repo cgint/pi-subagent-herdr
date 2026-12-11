@@ -220,10 +220,10 @@ function worldWithSupervisor() {
 }
 
 // ---------------------------------------------------------------------------
-// 1. Role omitted → no --append-system-prompt in launch command
+// 1. Role omitted → CROSS_CUTTING_RULES injected via --append-system-prompt
 // ---------------------------------------------------------------------------
 
-test("role omitted: launch command has no --append-system-prompt", async () => {
+test("role omitted: launch command includes --append-system-prompt with CROSS_CUTTING_RULES", async () => {
   const world = worldWithSupervisor();
   const svc = makeService(world);
   const r = await svc.execute("start", {
@@ -235,8 +235,12 @@ test("role omitted: launch command has no --append-system-prompt", async () => {
   assert.equal(r.ok, true);
   const runCall = world.calls.find((c) => c.args[0] === "pane" && c.args[1] === "run")!;
   const command = runCall.args[3] as string;
-  assert.ok(command.includes("--mode readonly --"), `cmd: ${command}`);
-  assert.ok(!command.includes("--append-system-prompt"), `no flag when role omitted: ${command}`);
+  assert.ok(command.includes("--mode readonly"), `cmd: ${command}`);
+  assert.ok(command.includes("--append-system-prompt"), `flag present when role omitted: ${command}`);
+  assert.ok(
+    command.includes(shellQuote(CROSS_CUTTING_RULES)),
+    `cross-cutting rules shell-quoted in command: ${command.slice(0, 200)}`,
+  );
 });
 
 // ---------------------------------------------------------------------------
@@ -442,7 +446,7 @@ test("CROSS_CUTTING_RULES: matches spec verbatim", () => {
 // 7. Edge: role="" (empty string) behaves like no role
 // ---------------------------------------------------------------------------
 
-test("role empty string: no --append-system-prompt, same as omitting", async () => {
+test("role empty string: CROSS_CUTTING_RULES injected, same as omitting", async () => {
   const world = worldWithSupervisor();
   const svc = makeService(world);
   const r = await svc.execute("start", {
@@ -455,5 +459,9 @@ test("role empty string: no --append-system-prompt, same as omitting", async () 
   assert.equal(r.ok, true);
   const runCall = world.calls.find((c) => c.args[0] === "pane" && c.args[1] === "run")!;
   const command = runCall.args[3] as string;
-  assert.ok(!command.includes("--append-system-prompt"), `no flag for empty role: ${command}`);
+  assert.ok(command.includes("--append-system-prompt"), `flag present for empty role: ${command}`);
+  assert.ok(
+    command.includes(shellQuote(CROSS_CUTTING_RULES)),
+    `cross-cutting rules injected for empty role: ${command.slice(0, 200)}`,
+  );
 });

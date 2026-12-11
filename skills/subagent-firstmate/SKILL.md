@@ -61,3 +61,5 @@ A worker or controller can wait correctly while its Firstmate leaves the whole e
 Use the handoff skill to specify the return path and the supervision skill for operational safeguards. These rules require follow-through, not new orchestration or changes to controllers that already wait correctly.
 
 This skill supplements standing instructions. It does not replace project rules, safety constraints, or the applicable handoff and supervision skills.
+
+This is the Herdr-specific Firstmate companion: it assumes the native `subagent_*` Herdr tools are active. When Herdr is not in use, the general `firstmate` skill remains the standalone lead reference.

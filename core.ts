@@ -57,6 +57,8 @@ import {
 //
 // Combined preamble = CROSS_CUTTING_RULES + "\n\n" + ROLES[role].
 // The combined text is passed to the launcher via --append-system-prompt.
+// When no role is given, the preamble defaults to CROSS_CUTTING_RULES alone,
+// so --append-system-prompt is always passed.
 // ---------------------------------------------------------------------------
 
 export const CROSS_CUTTING_RULES = `You are a bounded sub-agent. Strictly honor your specific role; do not drift into other roles.
@@ -786,7 +788,7 @@ export class SubagentService {
     }
     // Role validation (before any pane mutation).
     const role = typeof args.role === "string" ? args.role : "";
-    let combinedPreamble: string | undefined;
+    let combinedPreamble: string;
     if (role.length > 0) {
       if (ROLES[role] === undefined) {
         return {
@@ -803,6 +805,10 @@ export class SubagentService {
         };
       }
       combinedPreamble = rolePreamble(role);
+    } else {
+      // No explicit role: still inject the cross-cutting bounded-sub-agent
+      // contract so every launched worker carries it, not just role workers.
+      combinedPreamble = CROSS_CUTTING_RULES;
     }
     const task = typeof args.task === "string" ? args.task : "";
     if (task.length === 0) {
@@ -900,9 +906,7 @@ export class SubagentService {
     });
 
     // 2) Launch the task-free wrapper: `herdr-worker.sh --mode <mode> --`.
-    const command = combinedPreamble !== undefined
-      ? `${shellQuote(wrapper)} --mode ${mode} --append-system-prompt ${shellQuote(combinedPreamble)} --`
-      : `${shellQuote(wrapper)} --mode ${mode} --`;
+    const command = `${shellQuote(wrapper)} --mode ${mode} --append-system-prompt ${shellQuote(combinedPreamble)} --`;
     const runRes = await this.herdr(["pane", "run", paneId, command], { signal });
     if (!runRes.ok) {
       // Launch failed: attempt to close the half-created pane. Retain ownership

@@ -357,7 +357,7 @@ const START_PARAMS = Type.Object({
   role: Type.Optional(
     Type.String({
       description:
-        "Role name (teamlead/worker/reviewer/rubberduck/explorer); the role's instructions are appended to the worker's system prompt. Omit for current behavior (no role). Unknown roles fail at launch.",
+        "Role name (teamlead/worker/reviewer/rubberduck/explorer); the role's instructions are appended to the worker's system prompt. Omitting role still injects CROSS_CUTTING_RULES (the bounded sub-agent contract), so prefer an explicit role whenever the worker's function is known. Unknown roles fail at launch.",
     }),
   ),
   workspace: Type.Optional(
@@ -465,7 +465,7 @@ const DESC = {
     "Addressing: exactly one of pane (single-pane) or panes + until (multi-pane). pane rejects until; panes (nonempty, unique ids) requires until \"first\" or \"all\"; both or neither is rejected before any action.",
     "Multi-pane first returns at the first eligible terminal observation by this call (chronological; input order breaks only truly simultaneous observations) and reports the observed losers as a bounded summary; multi-pane all is an observation barrier at the shared deadline with per-pane observations and explicit stillPending. Blocked (needs_attention) is never reported as success.",
     "When this session has an unsettled pending submission for the pane (internal, memory-only), the wait applies freshness tiers: terminal_seen_during_submission (fast, settles once) or state_changed_after_submission. Without such context an already-terminal pane returns a labelled snapshot — this wait did not observe the turn. Identity drift discards the stale association without attribution.",
-    "timeoutMs is one shared deadline from call start (default 1,800,000 ms, max 3,600,000 ms). Timeout leaves any pending context unsettled and the worker may still run — inspect before re-waiting; no auto-resend. Cancellation never touches the worker.",
+    "timeoutMs is one shared deadline from call start (default 1,800,000 ms, max 3,600,000 ms). Timeout leaves any pending context unsettled and the worker may still run — before re-waiting, call subagent_read on the pane(s) to inspect actual worker output/activity (especially on multi-pane waits, where an aggregate timeout may hide per-pane progress), then choose the next wait/recovery action; no auto-resend. Cancellation never touches the worker.",
   ].join(" "),
   send: [
     "Send a single line of raw terminal text plus Enter to a herdr pane.",

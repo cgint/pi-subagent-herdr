@@ -13,9 +13,10 @@ This is an operational skill. Use the native `subagent_*` tools as the normal co
 
 1. Decide that delegation is worthwhile. Do trivial reads, obvious edits, and immediate checks directly.
 2. Prepare a complete handoff using [subagent-handoff](../subagent-handoff/SKILL.md): goal, success criteria, exact `cwd`, allowed and forbidden paths/actions, starting evidence, required checks, stop rule, and expected report.
-3. Choose `readonly` for scouting/review and `editable` only for bounded implementation. A readonly worker cannot call native lifecycle tools; a recursive controller must be explicitly editable.
-4. Treat a user-designated peer as external. Do not rename, interrupt, or close it.
-5. A controller records every child it launches in a lead-visible registry: pane ID, role, operating owner, lifecycle state, and final keep/close disposition. Update it at launch and closure so the lead can recover a child if the controller fails.
+3. Pick a `role` matching the worker's function: `explorer` (investigation), `worker` (bounded implementation), `reviewer` (post-implementation verification), `teamlead` (editable orchestrator), or `rubberduck` (conceptual sparring). Omitting it still injects the cross-cutting bounded-sub-agent contract, but an explicit role loads function-specific instructions; `teamlead` requires `editable`.
+4. Choose `readonly` for scouting/review and `editable` only for bounded implementation. `readonly` removes the `edit`/`write` tools and the native `subagent_*` lifecycle tools, but the worker still gets `bash` — it is a capability boundary, not a privilege/sudo sandbox. When a readonly worker must not touch privileged or system state, forbid privileged and raw diagnostic commands (sudo, installs, device/socket writes) explicitly in its brief. A recursive controller must be explicitly editable.
+5. Treat a user-designated peer as external. Do not rename, interrupt, or close it.
+6. A controller records every child it launches in a lead-visible registry: pane ID, role, operating owner, lifecycle state, and final keep/close disposition. Update it at launch and closure so the lead can recover a child if the controller fails.
 
 ## Native lifecycle
 
@@ -35,7 +36,7 @@ Native tools run in a Herdr pane and identify targets by pane ID. There is no na
 
 Every delegation needs an explicit follow-through path. Default to lead-owned wait/read until the requested result or blocker is received. Alternatively, tell the worker to ping an exact recipient on completion/blocker, but only through a mechanism known to notify and resume that recipient. A terminal report, delivery receipt, or the mere presence of messaging tools does not prove wake-up. If that return path is unavailable or unverified (including readonly workers without messaging tools), the lead must wait/read instead.
 
-`wait=false` is a submission receipt, not a handoff of follow-through responsibility. Continue useful independent work, then collect the answer proactively at the next coordination checkpoint, before ending the turn without a working wake-up path. Do not promise polling after your turn ends unless an actual scheduler provides it. Use bounded waits; after timeout inspect current state and choose the next wait/recovery action, never silently abandon the worker or blindly resend. Do not wait for the user to remind you.
+`wait=false` is a submission receipt, not a handoff of follow-through responsibility. Continue useful independent work, then collect the answer proactively at the next coordination checkpoint, before ending the turn without a working wake-up path. Do not promise polling after your turn ends unless an actual scheduler provides it. Use bounded waits; after a wait timeout, call `subagent_read` on the pane(s) to inspect actual worker output/activity before re-waiting or recovering — especially on multi-pane waits, where an aggregate timeout may hide per-pane progress. Never silently abandon the worker or blindly resend. Do not wait for the user to remind you.
 
 State who owns the next action. Completion pings must include the result/report location; blocker pings must name the blocker and required decision. The lead reads and acts on them, including telling a blocked worker whether to resume, stop, or remain deliberately parked. Merely acknowledging a ping must not leave both sides waiting.
 
